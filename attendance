@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Attendance System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .excel-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .main-content {
+            padding: 25px;
+        }
+
+        .mode-selector {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .mode-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .mode-btn.supervisor {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .mode-btn.admin {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+        }
+
+        .mode-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-left: 4px solid #1e3c72;
+            padding-left: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .excel-template {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .excel-template h3 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-top: 5px solid #1e3c72;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-excel {
+            background: linear-gradient(135deg, #217346 0%, #1e5f3a 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 12px;
+            width: auto;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .quick-mark {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .worker-search {
+            margin-bottom: 20px;
+        }
+
+        .worker-search input {
+            background: white;
+            border: 2px solid #1e3c72;
+        }
+
+        .attendance-table {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+            font-size: 14px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .status-present { color: #4CAF50; font-weight: 600; }
+        .status-absent { color: #f44336; font-weight: 600; }
+        .status-late { color: #ff9800; font-weight: 600; }
+        .status-half-day { color: #9c27b0; font-weight: 600; }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 5px solid #4CAF50;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #f44336;
+        }
+
+        .file-upload {
+            border: 2px dashed #1e3c72;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: rgba(30, 60, 114, 0.05);
+        }
+
+        .file-upload.dragover {
+            background: rgba(30, 60, 114, 0.1);
+            border-color: #4CAF50;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .excel-integration {
+            background: linear-gradient(135deg, #217346 0%, #1e5f3a 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .feature-card h4 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-mark {
+                grid-template-columns: 1fr;
+            }
+            
+            .mode-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Excel Attendance System</h1>
+            <p>Seamless Microsoft Excel Integration for 200+ Workers</p>
+            <div class="excel-info">
+                <strong>📈 Direct Excel Integration:</strong> Supervisor marks attendance on mobile → Instant Excel export → Access from your system for payroll processing
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Mode Selection -->
+            <div class="mode-selector">
+                <h3>👤 Select User Mode</h3>
+                <div class="mode-buttons">
+                    <button class="mode-btn supervisor active" onclick="setMode('supervisor')">
+                        📱 Supervisor Mode (Mobile)
+                    </button>
+                    <button class="mode-btn admin" onclick="setMode('admin')">
+                        👨‍💼 Admin Mode (Desktop)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Excel Integration Info -->
+            <div class="excel-integration">
+                <h3>🔗 Excel Integration Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>📱 Mobile First</h4>
+                        <p>Supervisor can mark attendance on any mobile device with instant Excel export capability</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>📊 Auto Excel Format</h4>
+                        <p>Data automatically formatted for Excel with proper columns, formulas, and conditional formatting</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>💰 Payroll Ready</h4>
+                        <p>Monthly reports with working days, present days, overtime calculations, and salary computations</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>☁️ Cloud Sync</h4>
+                        <p>Data automatically syncs between supervisor's mobile and admin's desktop system</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalWorkers">200</div>
+                    <div class="stat-label">Total Workers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="presentToday">0</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completionRate">0%</div>
+                    <div class="stat-label">Completion Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="monthlyProgress">0%</div>
+                    <div class="stat-label">Monthly Progress</div>
+                </div>
+            </div>
+
+            <!-- Supervisor Mode -->
+            <div id="supervisorMode">
+                <div class="section">
+                    <h2>⚡ Quick Attendance Marking</h2>
+                    <div id="alert" class="alert"></div>
+                    
+                    <div class="worker-search">
+                        <input type="text" id="searchWorker" placeholder="🔍 Search worker by name or ID (W001, W002, etc.)" onkeyup="filterWorkers()">
+                    </div>
+                    
+                    <div class="quick-mark">
+                        <select id="quickWorkerSelect">
+                            <option value="">Select Worker...</option>
+                        </select>
+                        <button class="btn-small" style="background: #4CAF50;" onclick="quickMark('Present')">✓ Present</button>
+                        <button class="btn-small" style="background: #f44336;" onclick="quickMark('Absent')">✗ Absent</button>
+                        <button class="btn-small" style="background: #ff9800;" onclick="quickMark('Late')">⏰ Late</button>
+                        <button class="btn-small" style="background: #9c27b0;" onclick="quickMark('Half Day')">½ Half</button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button onclick="exportTodayExcel()" class="btn-excel">📊 Export Today to Excel</button>
+                        <button onclick="bulkMarkPresent()" class="btn-small" style="background: #4CAF50;">✓ Mark All Present</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Mode -->
+            <div id="adminMode" class="hidden">
+                <!-- Excel Template Download -->
+                <div class="section">
+                    <div class="excel-template">
+                        <h3>📄 Excel Template & Setup</h3>
+                        <p>Download the pre-formatted Excel template with 200 workers data and formulas for payroll calculations</p>
+                        <div style="margin-top: 15px;">
+                            <button onclick="downloadExcelTemplate()" class="btn-excel">📥 Download Excel Template</button>
+                            <button onclick="generateWorkerMaster()" class="btn-excel">👥 Generate Worker Master</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="section">
+                    <h2>📤 Import Existing Excel Data</h2>
+                    <div class="file-upload" id="fileUpload">
+                        <p>📁 Drag & drop your Excel file here or click to browse</p>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;" onchange="handleFileUpload(event)">
+                        <button onclick="document.getElementById('excelFile').click()" style="margin-top: 15px;">Browse Excel File</button>
+                    </div>
+                </div>
+
+                <!-- Monthly Reports -->
+                <div class="section">
+                    <h2>📊 Monthly Payroll Reports</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reportMonth">Select Month</label>
+                            <input type="month" id="reportMonth">
+                        </div>
+                        <div class="form-group">
+                            <label for="salaryPerDay">Daily Salary (₹)</label>
+                            <input type="number" id="salaryPerDay" value="500" placeholder="Enter daily salary">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <button onclick="generatePayrollExcel()" class="btn-excel">💰 Generate Payroll Excel</button>
+                        <button onclick="generateAttendanceReport()" class="btn-excel">📋 Monthly Attendance Report</button>
+                    </div>
+                </div>
+
+                <!-- Worker Management -->
+                <div class="section">
+                    <h2>👥 Worker Management</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bulkWorkers">Number of Workers to Add</label>
+                            <input type="number" id="bulkWorkers" value="200" min="1" max="1000">
+                        </div>
+                        <div class="form-group">
+                            <label for="departments">Departments (comma-separated)</label>
+                            <input type="text" id="departments" value="Production,Quality,Packaging,Maintenance,Security" placeholder="Production,Quality,etc.">
+                        </div>
+                    </div>
+                    <button onclick="generateBulkWorkers()">👥 Generate Workers</button>
+                </div>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="section">
+                <h2>📋 Today's Attendance Records</h2>
+                <div style="margin-bottom: 20px;">
+                    <button onclick="exportTodayExcel()" class="btn-excel btn-small">📊 Export to Excel</button>
+                    <button onclick="clearTodayData()" class="btn-danger btn-small">🗑️ Clear Today</button>
+                    <span style="margin-left: 20px; font-weight: 600; color: #1e3c72;" id="todayDate"></span>
+                </div>
+                
+                <div class="attendance-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Worker ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Shift</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceBody">
+                            <!-- Data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize workers data (200 workers)
+        let workers = JSON.parse(localStorage.getItem('workers')) || [];
+        let attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+        let currentMode = 'supervisor';
+
+        // Initialize with 200 workers if empty
+        if (workers.length === 0) {
+            generateBulkWorkers();
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDisplay();
+            loadWorkerSelect();
+            updateStatistics();
+            
+            // Set current date
+            document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN');
+            document.getElementById('reportMonth').value = new Date().toISOString().slice(0, 7);
+        });
+
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Update button states
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.mode-btn.${mode}`).classList.add('active');
+            
+            // Show/hide sections
+            if (mode === 'supervisor') {
+                document.getElementById('supervisorMode').classList.remove('hidden');
+                document.getElementById('adminMode').classList.add('hidden');
+            } else {
+                document.getElementById('supervisorMode').classList.add('hidden');
+                document.getElementById('adminMode').classList.remove('hidden');
+            }
+        }
+
+        function generateBulkWorkers() {
+            const count = parseInt(document.getElementById('bulkWorkers')?.value || 200);
+            const deptInput = document.getElementById('departments')?.value || 'Production,Quality,Packaging,Maintenance,Security';
+            const departments = deptInput.split(',').map(d => d.trim());
+            const shifts = ['Morning', 'Evening', 'Night'];
+            
+            workers = [];
+            
+            for (let i = 1; i <= count; i++) {
+                const workerId = `W${String(i).padStart(3, '0')}`;
+                const dept = departments[Math.floor(Math.random() * departments.length)];
+                const shift = shifts[Math.floor(Math.random() * shifts.length)];
+                
+                workers.push({
+                    id: workerId,
+                    name: `Worker ${i}`,
+                    department: dept,
+                    shift: shift,
+                    joiningDate: new Date().toISOString().split('T')[0]
+                });
+            }
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            loadWorkerSelect();
+            updateStatistics();
+            showAlert(`${count} workers generated successfully!`, 'success');
+        }
+
+        function loadWorkerSelect() {
+            const select = document.getElementById('quickWorkerSelect');
+            if (!select) return;
+            
+            select.innerHTML = '<option value="">Select Worker...</option>';
+            
+            workers.forEach(worker => {
+                const option = document.createElement('option');
+                option.value = worker.id;
+                option.textContent = `${worker.id} - ${worker.name} (${worker.department})`;
+                select.appendChild(option);
+            });
+        }
+
+        function filterWorkers() {
+            const searchTerm = document.getElementById('searchWorker').value.toLowerCase();
+            const select = document.getElementById('quickWorkerSelect');
+            const options = select.querySelectorAll('option');
+            
+            options.forEach(option => {
+                if (option.value === '') return;
+                
+                const text = option.textContent.toLowerCase();
+                option.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        function quickMark(status) {
+            const workerId = document.getElementById('quickWorkerSelect').value;
+            if (!workerId) {
+                showAlert('Please select a worker!', 'error');
+                return;
+            }
+            
+            markAttendance(workerId, status);
+        }
+
+        function markAttendance(workerId, status) {
+            const worker = workers.find(w => w.id === workerId);
+            if (!worker) {
+                showAlert('Worker not found!', 'error');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Check if already marked
+            const existingIndex = attendanceRecords.findIndex(record => 
+                record.workerId === workerId && record.date === today
+            );
+            
+            const now = new Date();
+            const timeString = now.toTimeString().slice(0, 5);
+            
+            const attendanceRecord = {
+                workerId: workerId,
+                workerName: worker.name,
+                department: worker.department,
+                shift: worker.shift,
+                date: today,
+                status: status,
+                checkInTime: timeString,
+                timestamp: now.toISOString()
+            };
+            
+            if (existingIndex >= 0) {
+                // Update existing record
+                attendanceRecords[existingIndex] = attendanceRecord;
+                showAlert(`Updated: ${worker.name} - ${status}`, 'success');
+            } else {
+                // Add new record
+                attendanceRecords.push(attendanceRecord);
+                showAlert(`Marked: ${worker.name} - ${status}`, 'success');
+            }
+            
+            localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+            updateDisplay();
+            updateStatistics();
+            
+            // Reset selection
+            document.getElementById('quickWorkerSelect').value = '';
+        }
+
+        function bulkMarkPresent() {
+            if (!confirm('Mark all workers as Present for today?')) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const timeString = now.toTimeString().slice(0, 5);
+            
+            workers.forEach(worker => {
+                const existingIndex = attendanceRecords.findIndex(record => 
+                    record.workerId === worker.id && record.date === today
+                );
+                
+                const attendanceRecord = {
+                    workerId: worker.id,
+                    workerName: worker.name,
+                    department: worker.department,
+                    shift: worker.shift,
+                    date: today,
+                    status: 'Present',
+                    checkInTime: timeString,
+                    timestamp: now.toISOString()
+                };
+                
+                if (existingIndex >= 0) {
+                    attendanceRecords[existingIndex] = attendanceRecord;
+                } else {
+                    attendanceRecords.push(attendanceRecord);
+                }
+            });
+            
+            localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+            updateDisplay();
+            updateStatistics();
+            showAlert('All workers marked as Present!', 'success');
+        }
+
+        function updateDisplay() {
+            const tbody = document.getElementById('attendanceBody');
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Get today's records
+            const todayRecords = attendanceRecords
+                .filter(record => record.date === today)
+                .sort((a, b) => a.workerId.localeCompare(b.workerId));
+            
+            tbody.innerHTML = '';
+            
+            todayRecords.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.workerId}</td>
+                    <td>${record.workerName}</td>
+                    <td>${record.department}</td>
+                    <td>${record.shift}</td>
+                    <td><span class="status-${record.status.toLowerCase().replace(' ', '-')}">${record.status}</span></td>
+                    <td>${record.checkInTime}</td>
+                    <td>
+                        <button class="btn-danger btn-small" onclick="deleteRecord('${record.workerId}', '${record.date}')">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStatistics() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayRecords = attendanceRecords.filter(record => record.date === today);
+            
+            const presentCount = todayRecords.filter(r => 
+                r.status === 'Present' || r.status === 'Late' || r.status === 'Half Day'
+            ).length;
+            
+            const completionRate = workers.length > 0 ? Math.round((todayRecords.length / workers.length) * 100) : 0;
+            
+            // Monthly progress (assuming 22 working days)
+            const currentMonth = today.slice(0, 7);
+            const monthlyRecords = attendanceRecords.filter(record => record.date.startsWith(currentMonth));
+            const monthlyProgress = Math.round((monthlyRecords.length / (workers.length * 22)) * 100);
+            
+            document.getElementById('totalWorkers').textContent = workers.length;
+            document.getElementById('presentToday').textContent = presentCount;
+            document.getElementById('completionRate').textContent = completionRate + '%';
+            document.getElementById('monthlyProgress').textContent = Math.min(monthlyProgress, 100) + '%';
+        }
+
+        function exportTodayExcel() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayRecords = attendanceRecords.filter(record => record.date === today);
+            
+            if (todayRecords.length === 0) {
+                showAlert('No attendance records for today!', 'error');
+                return;
+            }
+            
+            // Prepare data for Excel
+            const excelData = todayRecords.map(record => ({
+                'Date': record.date,
+                'Worker ID': record.workerId,
+                'Worker Name': record.workerName,
+                'Department': record.department,
+                'Shift': record.shift,
+                'Status': record.status,
+                'Check-in Time': record.checkInTime,
